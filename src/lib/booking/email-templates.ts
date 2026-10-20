@@ -214,16 +214,35 @@ export function getBookingReceivedEmailHtml(ctx: BookingEmailContext): string {
   );
 }
 
+/** Admin confirmed the studio slot — payment may still be pending. */
 export function getBookingConfirmedEmailHtml(ctx: BookingEmailContext): string {
   const body =
     intro(
-      `Bonjour <strong>${escapeHtml(ctx.booking.customer_name)}</strong>,<br><br>Bonne nouvelle ! Votre paiement a été reçu et votre réservation est <strong style="color: ${BRAND.secondary};">confirmée</strong>. Nous vous attendons au studio.`
+      `Bonjour <strong>${escapeHtml(ctx.booking.customer_name)}</strong>,<br><br>Bonne nouvelle ! Votre réservation de studio est <strong style="color: ${BRAND.secondary};">confirmée</strong> — le créneau est réservé à votre nom.<br><br>Le paiement sera confirmé séparément une fois reçu. Merci de finaliser le règlement selon le mode choisi si ce n’est pas déjà fait.`
+    ) +
+    summaryCard(ctx) +
+    paymentInstructions(ctx) +
+    trackingButton(ctx.trackingUrl);
+  return shell(
+    "Réservation confirmée - RJ Studio",
+    "Votre créneau studio est confirmé",
+    body
+  );
+}
+
+/** Admin marked payment as received. */
+export function getBookingPaymentConfirmedEmailHtml(
+  ctx: BookingEmailContext
+): string {
+  const body =
+    intro(
+      `Bonjour <strong>${escapeHtml(ctx.booking.customer_name)}</strong>,<br><br>Nous avons bien reçu votre paiement. Votre réservation <strong>${escapeHtml(ctx.booking.reference)}</strong> est désormais <strong style="color: ${BRAND.secondary};">réglée</strong>. Merci et à bientôt au studio !`
     ) +
     summaryCard(ctx) +
     trackingButton(ctx.trackingUrl);
   return shell(
-    "Réservation confirmée - RJ Studio",
-    "Votre réservation est confirmée",
+    "Paiement reçu - RJ Studio",
+    "Votre paiement a bien été reçu",
     body
   );
 }

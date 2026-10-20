@@ -9,6 +9,7 @@ import {
   getBookingCancelledEmailHtml,
   getBookingClientReminderEmailHtml,
   getBookingConfirmedEmailHtml,
+  getBookingPaymentConfirmedEmailHtml,
   getBookingReceivedEmailHtml,
 } from "./email-templates";
 
@@ -98,13 +99,23 @@ export async function sendAdminNewBookingEmail(ctx: EmailContext) {
   );
 }
 
-/** Sent to the client when the admin confirms payment. */
+/** Sent to the client when the admin confirms the studio reservation (slot held). */
 export async function sendBookingConfirmedEmail(ctx: EmailContext) {
   const trackingUrl = getTrackingUrl(ctx.booking.reference);
   return send(
     ctx.booking.customer_email,
-    `[RJ Studio] Réservation confirmée — ${ctx.booking.reference}`,
+    `[RJ Studio] Réservation studio confirmée — ${ctx.booking.reference}`,
     getBookingConfirmedEmailHtml({ ...ctx, trackingUrl })
+  );
+}
+
+/** Sent to the client when the admin marks payment as received. */
+export async function sendBookingPaymentConfirmedEmail(ctx: EmailContext) {
+  const trackingUrl = getTrackingUrl(ctx.booking.reference);
+  return send(
+    ctx.booking.customer_email,
+    `[RJ Studio] Paiement reçu — ${ctx.booking.reference}`,
+    getBookingPaymentConfirmedEmailHtml({ ...ctx, trackingUrl })
   );
 }
 

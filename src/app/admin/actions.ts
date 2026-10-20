@@ -31,6 +31,7 @@ import { normalizePromoCode } from "@/lib/booking/promo";
 import {
   sendBookingCancelledEmail,
   sendBookingConfirmedEmail,
+  sendBookingPaymentConfirmedEmail,
   sendBookingReceivedEmail,
 } from "@/lib/booking/emails";
 import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY } from "@/lib/constants";
@@ -177,10 +178,23 @@ export async function markBookingPaid(id: string): Promise<ActionResult> {
     }
     if (error) throw new Error(error.message);
 
+    const settings = await fetchSettings();
+    const emailResult = await sendBookingPaymentConfirmedEmail({
+      booking: { ...existing, payment_status: "paid" },
+      studio: existing.studios,
+      settings,
+    });
+
     revalidateAdmin();
+    if (!emailResult.ok) {
+      return {
+        ok: true,
+        warning: `Paiement enregistré, mais l'email client n'a pas pu être envoyé : ${emailResult.error}`,
+      };
+    }
     return {
       ok: true,
-      message: `Paiement marqué reçu pour ${existing.reference}.`,
+      message: `Paiement marqué reçu pour ${existing.reference}. Email envoyé à ${existing.customer_email}.`,
     };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Erreur" };
@@ -271,10 +285,48 @@ export async function markPackagePaid(ids: string[]): Promise<ActionResult> {
       marked += 1;
     }
 
+    const settings = await fetchSettings();
+    const primary = [...targets].sort((a, b) => {
+      const ai = a.package_index ?? 999;
+      const bi = b.package_index ?? 999;
+      return ai - bi || a.date.localeCompare(b.date);
+    })[0];
+    const packageTotal =
+      Math.round(
+        targets.reduce((s, b) => s + Number(b.total_price_mad), 0) * 100
+      ) / 100;
+    const sessionLines = [...targets]
+      .sort(
+        (a, b) =>
+          a.date.localeCompare(b.date) || a.start_minutes - b.start_minutes
+      )
+      .map(
+        (b) =>
+          `${b.date} · ${String(Math.floor(b.start_minutes / 60)).padStart(2, "0")}:${String(b.start_minutes % 60).padStart(2, "0")} [${b.reference}]`
+      )
+      .join("\n");
+
+    const emailResult = await sendBookingPaymentConfirmedEmail({
+      booking: {
+        ...primary,
+        payment_status: "paid",
+        total_price_mad: packageTotal,
+        note: `Forfait ${targets.length} séances payées :\n${sessionLines}`,
+      },
+      studio: primary.studios,
+      settings,
+    });
+
     revalidateAdmin();
+    if (!emailResult.ok) {
+      return {
+        ok: true,
+        warning: `${marked} séance${marked > 1 ? "s" : ""} marquée${marked > 1 ? "s" : ""} payée${marked > 1 ? "s" : ""}, mais l'email n'a pas pu être envoyé : ${emailResult.error}`,
+      };
+    }
     return {
       ok: true,
-      message: `${marked} séance${marked > 1 ? "s" : ""} marquée${marked > 1 ? "s" : ""} payée${marked > 1 ? "s" : ""}.`,
+      message: `${marked} séance${marked > 1 ? "s" : ""} marquée${marked > 1 ? "s" : ""} payée${marked > 1 ? "s" : ""}. Email envoyé à ${primary.customer_email}.`,
     };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Erreur" };
@@ -305,7 +357,7 @@ export async function resendBookingConfirmationEmail(
     }
     return {
       ok: true,
-      message: `Email de confirmation renvoyé à ${existing.customer_email}.`,
+      message: `Email de confirmation studio renvoyé à ${existing.customer_email}.`,
     };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Erreur" };
