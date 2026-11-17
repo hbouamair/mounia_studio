@@ -1,7 +1,11 @@
 import type { Booking, Settings, Studio } from "./types";
 import { PAYMENT_METHOD_LABELS } from "./types";
 import { formatDurationLabel, formatMad, minutesToTimeString } from "./pricing";
-import { CONTACT_ADDRESS } from "@/lib/constants";
+import {
+  CONTACT_ADDRESS,
+  CONTACT_PHONE_DISPLAY,
+  CONTACT_PHONE_TEL,
+} from "@/lib/constants";
 
 /**
  * HTML emails for the booking flow. Inline styles only, same visual
@@ -89,7 +93,7 @@ function shell(title: string, tagline: string, bodyRows: string): string {
           <tr>
             <td style="padding: 24px 40px 32px; background-color: ${BRAND.cream}; border-top: 1px solid rgba(0,0,0,0.06); text-align: center;">
               <p style="margin: 0; font-size: 12px; color: ${BRAND.softCharcoal};">
-                RJ Studio · ${CONTACT_ADDRESS} · +212 661 77 74 21
+                RJ Studio · ${CONTACT_ADDRESS} · ${CONTACT_PHONE_DISPLAY}
               </p>
             </td>
           </tr>
@@ -317,7 +321,7 @@ export function getBookingClientReminderEmailHtml(
     (isPending ? paymentInstructions(ctx) : "") +
     card(
       `<p style="margin: 0 0 8px 0; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: ${BRAND.softCharcoal};">Adresse</p>
-       <p style="margin: 0; font-size: 15px; line-height: 1.65; color: ${BRAND.charcoal};">RJ Studio · ${CONTACT_ADDRESS}<br>Tél. +212 661 77 74 21</p>`
+       <p style="margin: 0; font-size: 15px; line-height: 1.65; color: ${BRAND.charcoal};">RJ Studio · ${CONTACT_ADDRESS}<br>Tél. <a href="tel:${CONTACT_PHONE_TEL}" style="color: ${BRAND.charcoal}; text-decoration: none;">${CONTACT_PHONE_DISPLAY}</a></p>`
     ) +
     trackingButton(ctx.trackingUrl);
   return shell(

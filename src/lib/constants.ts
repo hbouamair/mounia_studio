@@ -22,7 +22,7 @@ export const COMING_SOON = false;
 /** WhatsApp — country code + number, no + or spaces */
 export const WHATSAPP_NUMBER = "212663273503";
 
-export const CONTACT_PHONE_DISPLAY = "0663273503";
+export const CONTACT_PHONE_DISPLAY = "+212 663 273 503";
 export const CONTACT_PHONE_TEL = "+212663273503";
 export const CONTACT_EMAIL = "rjstudiomaroc@gmail.com";
 export const CONTACT_ADDRESS =
