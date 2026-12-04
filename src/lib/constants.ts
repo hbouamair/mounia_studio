@@ -39,3 +39,9 @@ export const INSTAGRAM_URL = "https://www.instagram.com/rjstudio.ma/";
  * Calendar and API reject earlier dates; after this day passes, booking from "today" resumes.
  */
 export const FIRST_BOOKABLE_DATE = "2026-09-01";
+
+/**
+ * Last date clients can book (inclusive).
+ * Calendar navigation and API reject later dates.
+ */
+export const LAST_BOOKABLE_DATE = "2027-12-31";

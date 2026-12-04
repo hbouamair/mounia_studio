@@ -17,7 +17,7 @@ Analyse en tant qu’expert UI/UX et développeur web : points à supprimer, à 
 ### 3. **Contenu placeholder / incohérent**
 - **Footer** : 
   - Adresse “Zone Industrielle” alors que la page Contact indique “Rue Biranzarane”. **Uniformiser** avec Rue Biranzarane (et le reste du site).
-  - Téléphone “+212 6XX XXX XXX” → remplacer par le vrai numéro (ex. 0661777421 / +212 661 77 77 21).
+  - Téléphone → +212 663 273 503.
   - Liens sociaux (Instagram, Facebook, etc.) pointent vers `#`. Les **remplacer** par les vrais URLs ou les **retirer** s’ils ne sont pas encore utilisés (éviter des liens morts).
 - **Contact (bandeau)** : même chose pour “+212 6XX XXX XXX” et l’email si besoin.
 - **Footer** : “Privacy Policy” et “Terms of Service” en anglais sur un site 100 % français. Soit **traduire** (ex. “Mentions légales”, “CGU”), soit retirer en attendant d’avoir les pages.
@@ -40,7 +40,7 @@ Analyse en tant qu’expert UI/UX et développeur web : points à supprimer, à 
 - **WhatsApp** : bouton fixe sur tout le site → bon pour le contact ; éviter de le faire concurrence au CTA principal “Réserver” (position et taille actuelles sont correctes).
 
 ### 3. **Cohérence des infos de contact**
-- Utiliser **partout** la même adresse (Rue Biranzarane), le même numéro (0661777421 / +212 661 77 77 21) et le même email (ex. contact@studiorj.ma).
+- Utiliser **partout** la même adresse, le même numéro (+212 663 273 503) et le même email.
 - Mettre à jour : **Footer**, bandeau **Contact**, et FAQ si le numéro y est indiqué.
 
 ### 4. **Accessibilité**
@@ -74,7 +74,7 @@ Analyse en tant qu’expert UI/UX et développeur web : points à supprimer, à 
 
 | Priorité | Action |
 |----------|--------|
-| Haute | Remplacer tous les placeholders (téléphone, adresse) par les vraies infos (dont 0661777421 et Rue Biranzarane). |
+| Haute | Remplacer tous les placeholders (téléphone, adresse) par les vraies infos (dont +212 663 273 503). |
 | Haute | Supprimer les composants inutilisés : FormulesPreview, PicktimeBookButton, Schedule (ou les réutiliser de façon claire). |
 | Haute | Décider : soit retirer BookingModal de la page d’accueil, soit réajouter un bouton qui l’ouvre. |
 | Moyenne | Traduire “View Schedule” en “Voir le planning” ou “Réserver” dans ClassCard. |
@@ -104,10 +104,10 @@ Si vous voulez, on peut enchaîner par des modifications concrètes dans le code
 ### Fait
 - **Code mort** : FormulesPreview, PicktimeBookButton, Schedule supprimés.
 - **BookingModal** : retiré de la page d'accueil (reste sur /classes).
-- **Footer** : adresse Rue Biranzarane, téléphone +212 661 77 77 21, email contact@studiorj.ma ; liens sociaux en Bientôt disponible ; Mentions légales / CGU.
-- **Contact (bandeau)** : téléphone mis à jour (+212 661 77 77 21).
+- **Footer** : téléphone +212 663 273 503 ; liens sociaux en Bientôt disponible ; Mentions légales / CGU.
+- **Contact (bandeau)** : téléphone mis à jour (+212 663 273 503).
 - **ClassCard** : View Schedule → Voir le planning.
-- **FAQ** : numéro dans la réponse demi-journée/journée mis à jour (+212 661 77 77 21).
+- **FAQ** : numéro mis à jour (+212 663 273 503).
 - **Accessibilité** : focus visible au clavier (outline) sur liens et boutons dans globals.css.
 - **WhyChooseUs** : cartes ont déjà ombre et bordure au survol.
 

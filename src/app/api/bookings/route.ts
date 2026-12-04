@@ -23,7 +23,7 @@ import {
   nowInStudioTime,
   openingForDate,
 } from "@/lib/booking/pricing";
-import { FIRST_BOOKABLE_DATE } from "@/lib/constants";
+import { FIRST_BOOKABLE_DATE, LAST_BOOKABLE_DATE } from "@/lib/constants";
 import {
   expireStalePendingBookings,
   fetchBusySlots,
@@ -261,6 +261,13 @@ async function validateSlotAvailability(options: {
   const { date: todayLocal, minutes: nowMinutes } = nowInStudioTime();
   const minBookableDate =
     todayLocal > FIRST_BOOKABLE_DATE ? todayLocal : FIRST_BOOKABLE_DATE;
+  if (date > LAST_BOOKABLE_DATE) {
+    return {
+      ok: false,
+      error: "Les réservations sont ouvertes jusqu'au 31 décembre 2027.",
+      status: 400,
+    };
+  }
   if (
     date < minBookableDate ||
     (date === todayLocal && startMinutes < nowMinutes + MIN_LEAD_MINUTES)

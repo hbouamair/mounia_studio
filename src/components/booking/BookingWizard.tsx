@@ -67,7 +67,11 @@ import {
 import { getStudioImages } from "@/lib/booking/studio-images";
 import { isPromoEligible } from "@/lib/booking/promo";
 import StudioImageCarousel from "@/components/studios/StudioImageCarousel";
-import { CONTACT_ADDRESS, FIRST_BOOKABLE_DATE } from "@/lib/constants";
+import {
+  CONTACT_ADDRESS,
+  FIRST_BOOKABLE_DATE,
+  LAST_BOOKABLE_DATE,
+} from "@/lib/constants";
 
 function parseYmdLocal(ymd: string): Date {
   const [y, m, d] = ymd.split("-").map(Number);
@@ -78,6 +82,10 @@ function getMinBookableDay(): Date {
   const today = startOfToday();
   const first = parseYmdLocal(FIRST_BOOKABLE_DATE);
   return isBefore(today, first) ? first : today;
+}
+
+function getMaxBookableDay(): Date {
+  return parseYmdLocal(LAST_BOOKABLE_DATE);
 }
 
 interface Props {
@@ -1779,8 +1787,9 @@ function MonthCalendar({
   const marked = new Set(markedDates);
   const today = startOfToday();
   const minBookable = getMinBookableDay();
+  const maxBookable = getMaxBookableDay();
   const minMonth = startOfMonth(minBookable);
-  const maxMonth = startOfMonth(addMonths(today, 6));
+  const maxMonth = startOfMonth(maxBookable);
   const days = eachDayOfInterval({
     start: startOfMonth(month),
     end: endOfMonth(month),
@@ -1826,7 +1835,10 @@ function MonthCalendar({
         {days.map((day) => {
           const dateStr = format(day, "yyyy-MM-dd");
           const closed = !settings.opening_hours[String(getDay(day))];
-          const disabled = isBefore(day, minBookable) || closed;
+          const disabled =
+            isBefore(day, minBookable) ||
+            isBefore(maxBookable, day) ||
+            closed;
           const isSelected =
             selectedDate !== null &&
             isSameDay(day, parseDateString(selectedDate));
