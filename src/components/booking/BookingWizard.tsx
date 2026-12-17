@@ -70,8 +70,10 @@ import { isPromoEligible } from "@/lib/booking/promo";
 import StudioImageCarousel from "@/components/studios/StudioImageCarousel";
 import {
   CONTACT_ADDRESS,
+  CONTACT_PHONE_DISPLAY,
   FIRST_BOOKABLE_DATE,
   LAST_BOOKABLE_DATE,
+  WHATSAPP_NUMBER,
 } from "@/lib/constants";
 
 function parseYmdLocal(ymd: string): Date {
@@ -700,6 +702,19 @@ export default function BookingWizard({ studios, settings }: Props) {
                     settings={settings}
                     markedDates={confirmedSlots.map((s) => s.date)}
                   />
+                  <p className="mt-4 text-xs text-soft-charcoal leading-relaxed rounded-xl border border-charcoal/10 bg-charcoal/[0.02] px-3.5 py-3">
+                    Réservation de dernière minute (jour même) ? Contactez-nous
+                    directement sur{" "}
+                    <a
+                      href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-secondary-700 hover:text-secondary-600 underline underline-offset-2"
+                    >
+                      WhatsApp {CONTACT_PHONE_DISPLAY}
+                    </a>
+                    .
+                  </p>
                 </div>
 
                 <div className="book-card p-5 sm:p-6 flex flex-col">
