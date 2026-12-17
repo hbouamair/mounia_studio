@@ -12,8 +12,8 @@ import { FIRST_BOOKABLE_DATE } from "@/lib/constants";
 export const SLOT_STEP_MINUTES = 30;
 export const MIN_DURATION_MINUTES = 60;
 export const MAX_DURATION_MINUTES = 8 * 60;
-/** Minimum lead time before a same-day booking can start. */
-export const MIN_LEAD_MINUTES = 60;
+/** Minimum lead time before a booking can start (12 hours). */
+export const MIN_LEAD_MINUTES = 12 * 60;
 /** Africa/Casablanca offset from UTC, in minutes. */
 export const STUDIO_UTC_OFFSET_MINUTES = 60;
 
@@ -143,10 +143,37 @@ export function openingForDate(
   };
 }
 
+/** True when the slot starts at least MIN_LEAD_MINUTES from now. */
+export function meetsMinLeadTime(
+  date: string,
+  startMinutes: number,
+  now: Date = new Date()
+): boolean {
+  const startMs = bookingStartUtc(date, startMinutes).getTime();
+  return startMs - now.getTime() >= MIN_LEAD_MINUTES * 60_000;
+}
+
+/** Next calendar day as YYYY-MM-DD (UTC date arithmetic). */
+export function addDaysYmd(ymd: string, days: number): string {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  return dt.toISOString().slice(0, 10);
+}
+
+/**
+ * Earliest bookable calendar day: tomorrow (no same-day bookings),
+ * and not before FIRST_BOOKABLE_DATE.
+ */
+export function earliestBookableDateYmd(now: Date = new Date()): string {
+  const { date: todayLocal } = nowInStudioTime(now);
+  const tomorrow = addDaysYmd(todayLocal, 1);
+  return tomorrow > FIRST_BOOKABLE_DATE ? tomorrow : FIRST_BOOKABLE_DATE;
+}
+
 /**
  * All valid start times (30-min steps) for a duration on a given date,
  * within opening hours, avoiding busy intervals, and respecting the
- * same-day minimum lead time.
+ * 12-hour minimum lead time (same-day bookings are not offered).
  */
 export function computeAvailableStartTimes(options: {
   settings: Pick<Settings, "opening_hours">;
@@ -156,17 +183,12 @@ export function computeAvailableStartTimes(options: {
   now?: Date;
 }): number[] {
   const { settings, date, durationMinutes, busy } = options;
+  const now = options.now ?? new Date();
   const opening = openingForDate(settings.opening_hours, date);
   if (!opening) return [];
 
-  const { date: todayLocal, minutes: nowMinutes } = nowInStudioTime(
-    options.now
-  );
-  const minBookableDate =
-    todayLocal > FIRST_BOOKABLE_DATE ? todayLocal : FIRST_BOOKABLE_DATE;
+  const minBookableDate = earliestBookableDateYmd(now);
   if (date < minBookableDate) return [];
-  const minStart =
-    date === todayLocal ? nowMinutes + MIN_LEAD_MINUTES : opening.open;
 
   const result: number[] = [];
   for (
@@ -174,7 +196,7 @@ export function computeAvailableStartTimes(options: {
     start + durationMinutes <= opening.close;
     start += SLOT_STEP_MINUTES
   ) {
-    if (start < minStart) continue;
+    if (!meetsMinLeadTime(date, start, now)) continue;
     const end = start + durationMinutes;
     const blocked = busy.some((b) =>
       intervalsOverlap(

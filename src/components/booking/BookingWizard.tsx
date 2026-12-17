@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
+  addDays,
   addMonths,
   eachDayOfInterval,
   endOfMonth,
@@ -78,10 +79,11 @@ function parseYmdLocal(ymd: string): Date {
   return new Date(y, m - 1, d);
 }
 
+/** No same-day bookings — earliest selectable day is tomorrow. */
 function getMinBookableDay(): Date {
-  const today = startOfToday();
+  const tomorrow = addDays(startOfToday(), 1);
   const first = parseYmdLocal(FIRST_BOOKABLE_DATE);
-  return isBefore(today, first) ? first : today;
+  return isBefore(tomorrow, first) ? first : tomorrow;
 }
 
 function getMaxBookableDay(): Date {

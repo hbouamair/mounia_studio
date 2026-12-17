@@ -206,14 +206,14 @@ function intro(text: string): string {
 export function getBookingReceivedEmailHtml(ctx: BookingEmailContext): string {
   const body =
     intro(
-      `Bonjour <strong>${escapeHtml(ctx.booking.customer_name)}</strong>,<br><br>Nous avons bien reçu votre demande de réservation. Elle est <strong>en attente de paiement</strong> : suivez les instructions ci-dessous pour la confirmer.`
+      `Bonjour <strong>${escapeHtml(ctx.booking.customer_name)}</strong>,<br><br>Nous avons bien reçu votre demande de réservation.<br><br>Votre réservation est <strong>en attente de confirmation</strong>. Cet e-mail ne constitue <strong>pas</strong> une confirmation définitive.`
     ) +
     summaryCard(ctx) +
     paymentInstructions(ctx) +
     trackingButton(ctx.trackingUrl);
   return shell(
     "Réservation reçue - RJ Studio",
-    "Votre demande de réservation a bien été reçue",
+    "Demande reçue — en attente de confirmation",
     body
   );
 }

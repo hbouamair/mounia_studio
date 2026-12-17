@@ -19,7 +19,9 @@ import {
   MIN_LEAD_MINUTES,
   SLOT_STEP_MINUTES,
   bookingStartUtc,
+  earliestBookableDateYmd,
   intervalsOverlap,
+  meetsMinLeadTime,
   nowInStudioTime,
   openingForDate,
 } from "@/lib/booking/pricing";
@@ -258,9 +260,8 @@ async function validateSlotAvailability(options: {
     };
   }
 
-  const { date: todayLocal, minutes: nowMinutes } = nowInStudioTime();
-  const minBookableDate =
-    todayLocal > FIRST_BOOKABLE_DATE ? todayLocal : FIRST_BOOKABLE_DATE;
+  const { date: todayLocal } = nowInStudioTime();
+  const minBookableDate = earliestBookableDateYmd();
   if (date > LAST_BOOKABLE_DATE) {
     return {
       ok: false,
@@ -268,16 +269,15 @@ async function validateSlotAvailability(options: {
       status: 400,
     };
   }
-  if (
-    date < minBookableDate ||
-    (date === todayLocal && startMinutes < nowMinutes + MIN_LEAD_MINUTES)
-  ) {
+  if (date < minBookableDate || !meetsMinLeadTime(date, startMinutes)) {
     return {
       ok: false,
       error:
         date < FIRST_BOOKABLE_DATE && todayLocal < FIRST_BOOKABLE_DATE
           ? "Les réservations ouvrent à partir du 1er septembre 2026."
-          : "Un créneau n'est plus disponible (trop proche ou passé).",
+          : date <= todayLocal
+            ? "Les réservations le jour même ne sont pas possibles. Merci de réserver au plus tard la veille (min. 12 h avant le créneau)."
+            : `Merci de réserver au moins ${MIN_LEAD_MINUTES / 60} heures avant le début du créneau.`,
       status: 400,
     };
   }
